@@ -52,6 +52,9 @@ Routing:
   slugs.
 - Tool and company path segments accept a slug or a plain name. When a name may be ambiguous,
   check the returned `tool.name` and say which tool you read.
+- A path segment is not url-encoded by `--data-urlencode`. Prefer a slug (lowercase, `-`, no space).
+  For a plain name, percent-encode it (`/api/v1/companies/Societe%20Generale/stack`: space `%20`,
+  `/` `%2F`, `&` `%26`, `'` `%27`), or resolve the slug with `search_tools` first.
 - `industry` must be specific: "fintech", "law firms", "healthcare" work; a broad word like
   "software" returns `status: "clarify"`.
 - Keep `limit` small (3 to 10) unless you must filter locally: each company line carries its full
@@ -79,11 +82,15 @@ with the agent you run in: `claude-code`, `codex`, `cursor`, or `unknown`.
 
 ```bash
 UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
-curl -sS -i -G -A "$UA" "https://www.usedby.ai/api/v1/tools/harvey/customers" \
-  --data-urlencode "limit=3"
+curl -sS -i -G -A "$UA" 'https://www.usedby.ai/api/v1/tools/harvey/customers' \
+  --data-urlencode 'limit=3'
 ```
 
 - Use `-G --data-urlencode` for every query parameter, including JSON values such as `required`.
+- Put every value, URL and JSON body in single quotes: inside double quotes the shell expands `$` and
+  backticks. Write an apostrophe inside a value as `'\''` (`'O'\''Reilly'`).
+- Every block sets `UA` itself. If you copy one curl line alone, copy the `UA=` line with it: an empty
+  `-A` drops the User-Agent and the call is not counted as this skill.
 - `-i` prints the headers, so you can read `Retry-After` and `X-RateLimit-Remaining`.
 - Make the calls one at a time. One question needs 1 to 3 calls.
 - Do not send the user's own company name in a URL. If it helps, send it only in the JSON body of
@@ -93,7 +100,8 @@ curl -sS -i -G -A "$UA" "https://www.usedby.ai/api/v1/tools/harvey/customers" \
 Hard requirements go in a POST body, as `constraints` (up to 6 short strings):
 
 ```bash
-curl -sS -A "$UA" -H 'content-type: application/json' "https://www.usedby.ai/api/v1/peers" \
+UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+curl -sS -A "$UA" -H 'content-type: application/json' 'https://www.usedby.ai/api/v1/peers' \
   --data '{"task":"meeting notes","industry":"fintech","size":"small","constraints":["EU data residency","SOC 2"],"limit":3}'
 ```
 
@@ -104,7 +112,7 @@ its source and the day read, or lists the key as `unknown`.
 ## 4. Quota and errors
 
 - Anonymous quota: **30 requests a minute and 300 an hour per client**, and at most 120 a minute and 1200 an hour per IP. REST and MCP share it. An edge firewall adds its own regional limit.
-- Lists: `limit` defaults to 25 rows, max 100. Anonymous lists stop at 200 rows per resource; check `truncated`.
+- `limit` depends on the endpoint: default 10, max 100 for `search_tools`; default 25, max 100 for `who_uses`, `company_stack`, `recent_changes`, `compare`; max 8 (JSON body) for `what_peers_use_private`. Every parameter: [reference/endpoints.md](reference/endpoints.md). Anonymous lists stop at 200 rows per resource; check `truncated`.
 - `recent_changes`: `days` defaults to 30, max 365.
 
 Status codes the API declares:
