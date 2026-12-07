@@ -4,9 +4,9 @@ description: Look up which companies publicly use which AI and software tools, e
 license: MIT
 compatibility: Needs network access to https://www.usedby.ai and curl. No API key.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
   homepage: "https://github.com/ckrzento/usedby-skill"
-  mcpServerVersion: "1.16.0"
+  mcpServerVersion: "1.19.0"
   generatedBy: "scripts/distribution/build-skill.ts in the usedby repo; do not edit by hand"
 ---
 
@@ -50,6 +50,8 @@ Routing:
   list may be partial.
 - "Which tool" with no company context: `search_tools`, then `who_uses` on the 1 to 3 most relevant
   slugs.
+- How the published index panels use AI: `get_index` with `panel` (figures, top tools,
+  members), then `company` for one member's lines with their sources.
 - Tool and company path segments accept a slug or a plain name. When a name may be ambiguous,
   check the returned `tool.name` and say which tool you read.
 - A path segment is not url-encoded by `--data-urlencode`. Prefer a slug (lowercase, `-`, no space).
@@ -72,6 +74,7 @@ Endpoints, generated from the live API description (`/api/v1/openapi.json`):
 | `what_peers_use` | `GET /api/v1/peers?task&profession?&job?&industry?&size?&country?&locale?` | Public usage among peers; requirements are not evaluated |
 | `what_peers_use_private` | `POST /api/v1/peers` JSON body | Resolve optional company identity from a private request body |
 | `shortlist_tools` | `GET /api/v1/shortlist?task&operation?&required?&preferred?&context?` | Up to three pilot tools for a documented task and exact constraints, with cited reasons and missing checks |
+| `get_index` | `GET /api/v1/indices?panel?&company?&locale?&limit?&offset?` | Closed-panel AI indices (CAC 40, Law 100, Fortune 500): figures with definitions, top tools by proof level, members with their tools and sources |
 
 Full parameters, limits and one real call per endpoint: [reference/endpoints.md](reference/endpoints.md).
 
@@ -81,7 +84,7 @@ Always send the identity User-Agent, so usedby counts the call as this skill. Re
 with the agent you run in: `claude-code`, `codex`, `cursor`, or `unknown`.
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -i -G -A "$UA" 'https://www.usedby.ai/api/v1/tools/harvey/customers' \
   --data-urlencode 'limit=3'
 ```
@@ -100,7 +103,7 @@ curl -sS -i -G -A "$UA" 'https://www.usedby.ai/api/v1/tools/harvey/customers' \
 Hard requirements go in a POST body, as `constraints` (up to 6 short strings):
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -A "$UA" -H 'content-type: application/json' 'https://www.usedby.ai/api/v1/peers' \
   --data '{"task":"meeting notes","industry":"fintech","size":"small","constraints":["EU data residency","SOC 2"],"limit":3}'
 ```
@@ -109,10 +112,14 @@ usedby does not judge constraints: they stay `not_evaluated`. `constraintFacts` 
 fact keys they name, and each listed tool's `facts` gives the reading from the vendor's own page with
 its source and the day read, or lists the key as `unknown`.
 
+When the user's cohort holds fewer than 5 companies with documented task use, `widerPeers` adds the
+task evidence of a wider tier (its label says which filters remain). Present it as a wider group,
+never as "companies like yours", and keep its counts apart from `sample.companies`.
+
 ## 4. Quota and errors
 
 - Anonymous quota: **30 requests a minute and 300 an hour per client**, and at most 120 a minute and 1200 an hour per IP. REST and MCP share it. An edge firewall adds its own regional limit.
-- `limit` depends on the endpoint: default 10, max 100 for `search_tools`; default 25, max 100 for `who_uses`, `company_stack`, `recent_changes`, `compare`; max 8 (JSON body) for `what_peers_use_private`. Every parameter: [reference/endpoints.md](reference/endpoints.md). Anonymous lists stop at 200 rows per resource; check `truncated`.
+- `limit` depends on the endpoint: default 10, max 100 for `search_tools`; default 25, max 100 for `who_uses`, `company_stack`, `recent_changes`, `compare`, `get_index`; max 8 (JSON body) for `what_peers_use_private`. Every parameter: [reference/endpoints.md](reference/endpoints.md). Anonymous lists stop at 200 rows per resource; check `truncated`.
 - `recent_changes`: `days` defaults to 30, max 365.
 
 Status codes the API declares:
@@ -173,9 +180,9 @@ to a vendor account, not that the company uses the tool. usedby never counts it 
 ranking, and never turns it into a line. If an index page shows DNS records, they sit apart: never
 add them to a count or present them as customers.
 
-### Rules (verbatim from the usedby MCP server 1.16.0)
+### Rules (verbatim from the usedby MCP server 1.19.0)
 
-> usedby shows which companies publicly use which AI and software tools, each line with a public source and a proof level. Use it when someone is choosing, comparing or checking a tool: what_peers_use (what companies like theirs use, by task, industry and size), who_uses (a tool's customers), company_stack (tools of one company), compare (two tools, vendor facts), search_tools (name or topic), recent_changes, shortlist_tools.
+> usedby shows which companies publicly use which AI and software tools, each line with a public source and a proof level. Use it when someone is choosing, comparing or checking a tool: what_peers_use (what companies like theirs use, by task, industry and size), who_uses (a tool's customers), company_stack (tools of one company), compare (two tools, vendor facts), search_tools (name or topic), recent_changes, shortlist_tools, get_index (indices).
 >
 > usedby adds to your research, never replaces it: research as deeply as without it, then check candidates on usedby. When it has nothing relevant, leave usedby out of the answer, unless the user asked for customer proof.
 >
@@ -216,8 +223,8 @@ source link), then the usedby citation, then what remains to check.
 
 ## 7. Buying journeys and AI indices
 
-These are pages, not API endpoints. Read them as Markdown: add `.md` to the path. Cite the HTML page
-(the path without `.md`).
+These are pages. Read them as Markdown: add `.md` to the path. Cite the HTML page (the path without
+`.md`). The AI indices are also served as JSON by `get_index` (section 2).
 
 **Reviewed buying journeys** (`/decisions/<id>.md`): one precise job each, the tools compared, what
 the vendor's own documentation says with its source and date, reviewed company examples, and what
@@ -237,14 +244,17 @@ source. Open data, CC BY 4.0: credit usedby with a link to the page.
 - Indice IA CAC 40 (page in French): page https://www.usedby.ai/fr/index/cac-40, Markdown https://www.usedby.ai/index/cac-40.md, CSV https://www.usedby.ai/index/cac-40.csv
 - Global Law 100 AI Index: page https://www.usedby.ai/index/law-100, Markdown https://www.usedby.ai/index/law-100.md, CSV https://www.usedby.ai/index/law-100.csv
 - Fortune 500 AI Index: page https://www.usedby.ai/index/fortune-500, Markdown https://www.usedby.ai/index/fortune-500.md, CSV https://www.usedby.ai/index/fortune-500.csv
+- DAX 40 AI Index: page https://www.usedby.ai/index/dax-40, Markdown https://www.usedby.ai/index/dax-40.md, CSV https://www.usedby.ai/index/dax-40.csv
+- FTSE 100 AI Index: page https://www.usedby.ai/index/ftse-100, Markdown https://www.usedby.ai/index/ftse-100.md, CSV https://www.usedby.ai/index/ftse-100.csv
+- SBF 120 (outside the CAC 40) AI Index: page https://www.usedby.ai/index/sbf-120, Markdown https://www.usedby.ai/index/sbf-120.md, CSV https://www.usedby.ai/index/sbf-120.csv
 
 ## 8. Prefer MCP?
 
-The same answers exist as an MCP server (version 1.16.0, Streamable HTTP, read-only, no
-key): `claude mcp add --transport http usedby https://www.usedby.ai/mcp`. Tools: `search_tools`, `who_uses`, `company_stack`, `recent_changes`, `compare`, `shortlist_tools`, `what_peers_use`.
+The same answers exist as an MCP server (version 1.19.0, Streamable HTTP, read-only, no
+key): `claude mcp add --transport http usedby https://www.usedby.ai/mcp`. Tools: `search_tools`, `who_uses`, `company_stack`, `recent_changes`, `compare`, `shortlist_tools`, `get_index`, `what_peers_use`.
 The skill is for agents or setups where you would rather not add an MCP server.
 
 ## Examples
 
-Every endpoint has a real call to production (2026-12-03) with the fields it returned, in
+Every endpoint has a real call to production (2026-12-03) with the fields it returned (except `get_index`: not deployed yet, so its example comes from a local build and is marked so), in
 [reference/endpoints.md](reference/endpoints.md). Counts change daily: never quote them as current.

@@ -31,7 +31,7 @@ DNS verification record is a trace, never a customer line. The recommendation st
 own: for each requirement it says documented, unknown or contradicted.
 
 Endpoints covered: `search_tools`, `who_uses`, `company_stack`, `recent_changes`, `compare`,
-`what_peers_use` (GET, and POST with `constraints`), `shortlist_tools`. See
+`what_peers_use` (GET, and POST with `constraints`), `shortlist_tools` and `get_index`. See
 [`skills/usedby/reference/endpoints.md`](skills/usedby/reference/endpoints.md): one real
 production call per endpoint.
 
@@ -87,7 +87,7 @@ setups where you would rather not add an MCP server.
 
 Anonymous, no key. Only the terms of the question leave your machine (a tool name, a task, an
 industry, a size band, a country code). The skill never sends your code, your files or your
-company name. Each request carries `User-Agent: usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<agent>)`
+company name. Each request carries `User-Agent: usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<agent>)`
 so usedby can count skill traffic by agent family. usedby stores only aggregate daily counters.
 
 ## Limits
