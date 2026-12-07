@@ -1,12 +1,12 @@
 # usedby API v1: endpoints
 
 Generated from the usedby OpenAPI document (https://www.usedby.ai/api/v1/openapi.json) by scripts/distribution/build-skill.ts.
-Base URL: `https://www.usedby.ai`. Read-only, no key. MCP server version 1.16.0.
-Every example below was run against production on 2026-12-03 and answered with the status shown.
+Base URL: `https://www.usedby.ai`. Read-only, no key. MCP server version 1.19.0.
+Every example below was run against production on 2026-12-03 and answered with the status shown, except those marked "Not a production answer": their operation was not deployed yet, so they were captured from a local build.
 Each example is a standalone block: it first sets the identity User-Agent, so usedby counts the call as this skill (replace `<host>` with the agent you run in: `claude-code`, `codex`, `cursor`, or `unknown`):
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 ```
 
 ## search_tools
@@ -25,7 +25,7 @@ Answer: Matching tools, best match first.
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/tools' \
   --data-urlencode 'q=meeting notes' --data-urlencode 'limit=3'
 ```
@@ -59,7 +59,7 @@ Answer: The tool's public customers.
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/tools/harvey/customers' \
   --data-urlencode 'limit=3'
 ```
@@ -88,7 +88,7 @@ Answer: The company's public tools.
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/companies/stripe/stack' \
   --data-urlencode 'limit=3'
 ```
@@ -116,7 +116,7 @@ Answer: Newly listed customers, newest first. Departures are not published.
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/changes' \
   --data-urlencode 'days=30' --data-urlencode 'limit=3'
 ```
@@ -149,7 +149,7 @@ Answer: Both tools and their overlap.
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/compare' \
   --data-urlencode 'a=cursor' --data-urlencode 'b=github-copilot' --data-urlencode 'limit=3'
 ```
@@ -183,7 +183,7 @@ Answer: Counts include all four proof levels. Company and constraints are accept
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/peers' \
   --data-urlencode 'task=meeting notes' --data-urlencode 'industry=fintech' --data-urlencode 'size=small'
 ```
@@ -221,7 +221,7 @@ Answer: Maximum body 8 KB. Company identity is never logged, cached or added to 
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -A "$UA" -H 'content-type: application/json' 'https://www.usedby.ai/api/v1/peers' \
   --data '{"task":"meeting notes","industry":"fintech","size":"small","constraints":["EU data residency","SOC 2"],"limit":3}'
 ```
@@ -251,7 +251,7 @@ Answer: Eligibility covers only the submitted task and structured required crite
 Example:
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/shortlist' \
   --data-urlencode 'task=support-resolution' --data-urlencode 'required=[{"criterion":"integrations","expected":"Zendesk"}]'
 ```
@@ -261,6 +261,38 @@ curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/shortlist' \
 - `needsVerification: 8 returned, 10 more; excluded: 0`
 - Cite: https://www.usedby.ai/shortlist?task=support-resolution&required=%5B%7B%22criterion%22%3A%22integrations%22%2C%22expected%22%3A%22Zendesk%22%7D%5D
 
+## get_index
+
+`GET /api/v1/indices`
+
+Closed-panel AI indices (CAC 40, Law 100, Fortune 500): figures with definitions, top tools by proof level, members with their tools and sources.
+
+| Parameter | In | Required | Type and limits | Description |
+|---|---|---|---|---|
+| `panel` | query | no | string, max 200 chars | Panel slug: cac-40, law-100, fortune-500, dax-40, ftse-100, sbf-120. Omit to list the panels. |
+| `company` | query | no | string, max 200 chars | One member, by name, domain or ticker: its lines with their sources. Needs panel: without it, 400 bad_request. |
+| `locale` | query | no | string, max 200 chars | Language of panel names and page links: en (default), fr, es, de or pt. |
+| `limit` | query | no | integer, 1..100, default 25 | Members per page (default 25, max 100). |
+| `offset` | query | no | integer, 0.., default 0 | Members to skip; follow pagination.next. |
+
+Answer: Figures are recomputed from the members. A DNS verification record is never a line, a count or a listed tool: it appears apart under domainVerified. Pilots and partnerships keep their scope and never count as deployed. CC BY 4.0. An audit of this edition found about one line in three to fix or remove; a corrected edition is being built. Treat each line as a lead and check its source before relying on it.
+
+Example:
+
+```bash
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/indices' \
+  --data-urlencode 'panel=cac-40' --data-urlencode 'limit=3' --data-urlencode 'locale=fr'
+```
+
+- `Indice IA CAC 40, edition 2026-12, snapshot 2026-12-02: 40 members, 39 with a public line, 35 with an announced deployment`
+- `lines 269 (210 CONFIRMED, 0 DECLARED, 52 OBSERVED, 7 SIGNAL), 129 distinct tools`
+- `Microsoft Copilot: 24 companies (23 CONFIRMED, 0 DECLARED, 0 OBSERVED, 1 SIGNAL), 18 deployedAnnounced, 4 pilot, 1 partnership`
+- `domainVerified (never counted): Claude 18, ChatGPT 12, Cursor 4`
+- `members: Orange, LVMH, L'Oréal; pagination.nextOffset 3`
+- Cite: https://www.usedby.ai/fr/index/cac-40
+- Not a production answer: captured from the local build of 2026-12-03 (route handler run in-process, commit 47c37868); locale=fr selects the captured language on the current REST API.
+
 ## Pages (buying journeys and AI indices)
 
 Not API operations: Markdown and CSV files served next to the HTML pages.
@@ -268,7 +300,7 @@ Not API operations: Markdown and CSV files served next to the HTML pages.
 **/decisions/french-call-hubspot.md** (HTTP 200)
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -A "$UA" 'https://www.usedby.ai/decisions/french-call-hubspot.md'
 ```
 
@@ -279,7 +311,7 @@ curl -sS -A "$UA" 'https://www.usedby.ai/decisions/french-call-hubspot.md'
 **/index/fortune-500.md** (HTTP 200)
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -A "$UA" 'https://www.usedby.ai/index/fortune-500.md'
 ```
 
@@ -290,7 +322,7 @@ curl -sS -A "$UA" 'https://www.usedby.ai/index/fortune-500.md'
 **/index/fortune-500.csv** (HTTP 200)
 
 ```bash
-UA='usedby-skill/0.2 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
+UA='usedby-skill/0.3 (+https://github.com/ckrzento/usedby-skill; host=<host>)'
 curl -sS -A "$UA" 'https://www.usedby.ai/index/fortune-500.csv'
 ```
 
