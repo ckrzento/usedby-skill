@@ -74,7 +74,7 @@ Endpoints, generated from the live API description (`/api/v1/openapi.json`):
 | `what_peers_use` | `GET /api/v1/peers?task&profession?&job?&industry?&size?&country?&locale?` | Public usage among peers; requirements are not evaluated |
 | `what_peers_use_private` | `POST /api/v1/peers` JSON body | Resolve optional company identity from a private request body |
 | `shortlist_tools` | `GET /api/v1/shortlist?task&operation?&required?&preferred?&context?` | Up to three pilot tools for a documented task and exact constraints, with cited reasons and missing checks |
-| `get_index` | `GET /api/v1/indices?panel?&company?&locale?&limit?&offset?` | Closed-panel AI indices (CAC 40, Law 100, Fortune 500): figures with definitions, top tools by proof level, members with their tools and sources |
+| `get_index` | `GET /api/v1/indices?panel?&company?&locale?&limit?&offset?` | Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120): figures with definitions, top tools by proof level, members with their tools and sources |
 
 Full parameters, limits and one real call per endpoint: [reference/endpoints.md](reference/endpoints.md).
 

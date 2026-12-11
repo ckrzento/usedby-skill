@@ -1,0 +1,16 @@
+{
+  "name": "usedby",
+  "version": "1.19.0",
+  "description": "Find which companies publicly use AI and software tools, with public sources and evidence levels.",
+  "author": {
+    "name": "KYX AI"
+  },
+  "homepage": "https://www.usedby.ai/developers",
+  "repository": "https://github.com/ckrzento/usedby-skill",
+  "license": "MIT",
+  "keywords": [
+    "software-adoption",
+    "market-research",
+    "mcp"
+  ]
+}
