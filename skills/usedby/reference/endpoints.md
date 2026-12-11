@@ -265,7 +265,7 @@ curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/shortlist' \
 
 `GET /api/v1/indices`
 
-Closed-panel AI indices (CAC 40, Law 100, Fortune 500): figures with definitions, top tools by proof level, members with their tools and sources.
+Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120): figures with definitions, top tools by proof level, members with their tools and sources.
 
 | Parameter | In | Required | Type and limits | Description |
 |---|---|---|---|---|
