@@ -6,7 +6,7 @@ compatibility: Needs network access to https://www.usedby.ai and curl. No API ke
 metadata:
   version: "0.3.0"
   homepage: "https://github.com/ckrzento/usedby-skill"
-  mcpServerVersion: "1.19.0"
+  mcpServerVersion: "1.20.0"
   generatedBy: "scripts/distribution/build-skill.ts in the usedby repo; do not edit by hand"
 ---
 
@@ -67,14 +67,14 @@ Endpoints, generated from the live API description (`/api/v1/openapi.json`):
 | Operation (MCP tool) | Request (`?` = optional) | What it returns |
 |---|---|---|
 | `search_tools` | `GET /api/v1/tools?q&limit?` | Find tools by name, other product name or topic, with their public customer counts |
-| `who_uses` | `GET /api/v1/tools/{tool}/customers?size?&industry?&limit?&offset?&snapshot?&includeCapabilities?&includeEvidence?&constraint?` | Companies that publicly use a tool, strongest proof first, each with its source |
+| `who_uses` | `GET /api/v1/tools/{tool}/customers?size?&industry?&limit?&offset?&snapshot?&budget?&includePricing?&includeCapabilities?&includeEvidence?&constraint?` | Companies that publicly use a tool, strongest proof first, each with its source |
 | `company_stack` | `GET /api/v1/companies/{company}/stack?limit?&offset?&snapshot?` | Tools a company publicly uses, strongest proof first, each with its source |
 | `recent_changes` | `GET /api/v1/changes?days?&tool?&limit?` | Companies newly listed as customers by tool vendors in the last N days |
-| `compare` | `GET /api/v1/compare?a&b&limit?&offset?&snapshot?&includeCapabilities?&includeEvidence?&constraint?` | Two tools side by side, with the companies on both (every proof level) |
+| `compare` | `GET /api/v1/compare?a&b&limit?&offset?&snapshot?&budget?&includePricing?&includeCapabilities?&includeEvidence?&constraint?` | Two tools side by side, with the companies on both (every proof level) |
 | `what_peers_use` | `GET /api/v1/peers?task&profession?&job?&industry?&size?&country?&locale?` | Public usage among peers; requirements are not evaluated |
 | `what_peers_use_private` | `POST /api/v1/peers` JSON body | Resolve optional company identity from a private request body |
 | `shortlist_tools` | `GET /api/v1/shortlist?task&operation?&required?&preferred?&context?` | Up to three pilot tools for a documented task and exact constraints, with cited reasons and missing checks |
-| `get_index` | `GET /api/v1/indices?panel?&company?&locale?&limit?&offset?` | Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120): figures with definitions, top tools by proof level, members with their tools and sources |
+| `get_index` | `GET /api/v1/indices?panel?&company?&locale?&limit?&offset?` | Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120, French Tech Next40, EURO STOXX 50, Top 50 Global Banks): figures with definitions, top tools by proof level, members with their tools and sources |
 
 Full parameters, limits and one real call per endpoint: [reference/endpoints.md](reference/endpoints.md).
 
@@ -118,7 +118,7 @@ never as "companies like yours", and keep its counts apart from `sample.companie
 
 ## 4. Quota and errors
 
-- Anonymous quota: **30 requests a minute and 300 an hour per client**, and at most 120 a minute and 1200 an hour per IP. REST and MCP share it. An edge firewall adds its own regional limit.
+- Anonymous quota: **30 requests a minute and 300 an hour per client**, and at most 120 a minute and 1200 an hour per IP. REST and MCP share it.
 - `limit` depends on the endpoint: default 10, max 100 for `search_tools`; default 25, max 100 for `who_uses`, `company_stack`, `recent_changes`, `compare`, `get_index`; max 8 (JSON body) for `what_peers_use_private`. Every parameter: [reference/endpoints.md](reference/endpoints.md). Anonymous lists stop at 200 rows per resource; check `truncated`.
 - `recent_changes`: `days` defaults to 30, max 365.
 
@@ -180,7 +180,7 @@ to a vendor account, not that the company uses the tool. usedby never counts it 
 ranking, and never turns it into a line. If an index page shows DNS records, they sit apart: never
 add them to a count or present them as customers.
 
-### Rules (verbatim from the usedby MCP server 1.19.0)
+### Rules (verbatim from the usedby MCP server 1.20.0)
 
 > usedby shows which companies publicly use which AI and software tools, each line with a public source and a proof level. Use it when someone is choosing, comparing or checking a tool: what_peers_use (what companies like theirs use, by task, industry and size), who_uses (a tool's customers), company_stack (tools of one company), compare (two tools, vendor facts), search_tools (name or topic), recent_changes, shortlist_tools, get_index (indices).
 >
@@ -247,10 +247,13 @@ source. Open data, CC BY 4.0: credit usedby with a link to the page.
 - DAX 40 AI Index: page https://www.usedby.ai/index/dax-40, Markdown https://www.usedby.ai/index/dax-40.md, CSV https://www.usedby.ai/index/dax-40.csv
 - FTSE 100 AI Index: page https://www.usedby.ai/index/ftse-100, Markdown https://www.usedby.ai/index/ftse-100.md, CSV https://www.usedby.ai/index/ftse-100.csv
 - SBF 120 (outside the CAC 40) AI Index: page https://www.usedby.ai/index/sbf-120, Markdown https://www.usedby.ai/index/sbf-120.md, CSV https://www.usedby.ai/index/sbf-120.csv
+- French Tech Next40 AI Index: page https://www.usedby.ai/index/french-tech-next-40, Markdown https://www.usedby.ai/index/french-tech-next-40.md, CSV https://www.usedby.ai/index/french-tech-next-40.csv
+- EURO STOXX 50 AI Index: page https://www.usedby.ai/index/euro-stoxx-50, Markdown https://www.usedby.ai/index/euro-stoxx-50.md, CSV https://www.usedby.ai/index/euro-stoxx-50.csv
+- Top 50 Global Banks AI Index: page https://www.usedby.ai/index/top-50-global-banks, Markdown https://www.usedby.ai/index/top-50-global-banks.md, CSV https://www.usedby.ai/index/top-50-global-banks.csv
 
 ## 8. Prefer MCP?
 
-The same answers exist as an MCP server (version 1.19.0, Streamable HTTP, read-only, no
+The same answers exist as an MCP server (version 1.20.0, Streamable HTTP, read-only, no
 key): `claude mcp add --transport http usedby https://www.usedby.ai/mcp`. Tools: `search_tools`, `who_uses`, `company_stack`, `recent_changes`, `compare`, `shortlist_tools`, `get_index`, `what_peers_use`.
 The skill is for agents or setups where you would rather not add an MCP server.
 

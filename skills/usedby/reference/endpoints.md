@@ -1,7 +1,7 @@
 # usedby API v1: endpoints
 
 Generated from the usedby OpenAPI document (https://www.usedby.ai/api/v1/openapi.json) by scripts/distribution/build-skill.ts.
-Base URL: `https://www.usedby.ai`. Read-only, no key. MCP server version 1.19.0.
+Base URL: `https://www.usedby.ai`. Read-only, no key. MCP server version 1.20.0.
 Every example below was run against production on 2026-12-03 and answered with the status shown, except those marked "Not a production answer": their operation was not deployed yet, so they were captured from a local build.
 Each example is a standalone block: it first sets the identity User-Agent, so usedby counts the call as this skill (replace `<host>` with the agent you run in: `claude-code`, `codex`, `cursor`, or `unknown`):
 
@@ -17,7 +17,7 @@ Find tools by name, other product name or topic, with their public customer coun
 
 | Parameter | In | Required | Type and limits | Description |
 |---|---|---|---|---|
-| `q` | query | yes | string, max 200 chars | Tool name, other product name, or a topic such as 'CRM' or 'customer support'. |
+| `q` | query | yes | string, max 200 chars | Tool name, other product name, or a topic such as 'CRM' or 'customer support'. Also read as query. |
 | `limit` | query | no | integer, 1..100, default 10 | Rows to list (default 10, max 100). The usedby page has the full list. |
 
 Answer: Matching tools, best match first.
@@ -50,8 +50,10 @@ Companies that publicly use a tool, strongest proof first, each with its source.
 | `limit` | query | no | integer, 1..100, default 25 | Rows to list (default 25, max 100). The usedby page has the full list. |
 | `offset` | query | no | integer, 0..9999, default 0 | Zero-based offset within 200 public rows, or 10000 with an explicitly granted data:bulk bearer credential. nextOffset=null can mean the public cap; inspect truncated. Bulk access: contact@usedby.ai. |
 | `snapshot` | query | no | string, max 100 chars | Pass pagination.snapshot on later pages; restart at offset0 if expired. |
+| `budget` | query | no | string, max 512 chars | JSON. Example {"region":"US","currency":"USD","unit":"seat","quantity":10,"monthlyCapCents":15000,"billingCycle":"annual"}. Unit is seat, member, agent or user. Cycle is monthly or annual. Implies includePricing. Compare the team base price before tax and extras against the monthly cap over the same cycle. Unknown never establishes fit. |
+| `includePricing` | query | no | boolean, default false | Include reviewed plan prices verified within 14 days. Preserve the quoted billing terms. A missing market is unknown. |
 | `includeCapabilities` | query | no | boolean, default false | Include scoped API/MCP documentation and operational test receipts for pilot tools. Documentation is not a successful test; unknown access never implies capability absence. |
-| `includeEvidence` | query | no | boolean, default false | Include reviewed usages and scoped choice facts for pilot tools; null outside the pilot. |
+| `includeEvidence` | query | no | boolean, default false | Include catalog facts for active tools. Reviewed task examples are limited to the pilot. |
 | `constraint` | query | no | string, max 1500 chars | URL-encoded JSON: {"criterion":"integrations","expected":"Salesforce","plan":"Enterprise"}. Exact scoped requirement, not a budget or quality score. Implies includeEvidence. Unknown facts never pass. |
 
 Answer: The tool's public customers.
@@ -140,8 +142,10 @@ Two tools side by side, with the companies on both (every proof level).
 | `limit` | query | no | integer, 1..100, default 25 | Rows to list (default 25, max 100). The usedby page has the full list. |
 | `offset` | query | no | integer, 0..9999, default 0 | Zero-based offset within 200 public rows, or 10000 with an explicitly granted data:bulk bearer credential. nextOffset=null can mean the public cap; inspect truncated. Bulk access: contact@usedby.ai. |
 | `snapshot` | query | no | string, max 100 chars | Pass pagination.snapshot on later pages; restart at offset0 if expired. |
+| `budget` | query | no | string, max 512 chars | JSON. Example {"region":"US","currency":"USD","unit":"seat","quantity":10,"monthlyCapCents":15000,"billingCycle":"annual"}. Unit is seat, member, agent or user. Cycle is monthly or annual. Implies includePricing. Compare the team base price before tax and extras against the monthly cap over the same cycle. Unknown never establishes fit. |
+| `includePricing` | query | no | boolean, default false | Include reviewed plan prices verified within 14 days. Preserve the quoted billing terms. A missing market is unknown. |
 | `includeCapabilities` | query | no | boolean, default false | Include scoped API/MCP documentation and operational test receipts for pilot tools. Documentation is not a successful test; unknown access never implies capability absence. |
-| `includeEvidence` | query | no | boolean, default false | Include reviewed usages and scoped choice facts for pilot tools; null outside the pilot. |
+| `includeEvidence` | query | no | boolean, default false | Include catalog facts for active tools. Reviewed task examples are limited to the pilot. |
 | `constraint` | query | no | string, max 1500 chars | URL-encoded JSON: {"criterion":"integrations","expected":"Salesforce","plan":"Enterprise"}. Exact scoped requirement, not a budget or quality score. Implies includeEvidence. Unknown facts never pass. |
 
 Answer: Both tools and their overlap.
@@ -174,7 +178,7 @@ Public usage among peers; requirements are not evaluated.
 | `profession` | query | no | string, max 200 chars | Optional profession slug or unambiguous profession name; not an employer industry. |
 | `job` | query | no | string, max 200 chars | Optional guided task ID; the category must be one of its documented discovery routes, not proof of task eligibility. |
 | `industry` | query | no | string, max 200 chars | Industry slug or free text. |
-| `size` | query | no | string, max 200 chars | small, mid, large, company size enum or positive employee headcount. |
+| `size` | query | no | string, max 200 chars | small (up to 200 employees), mid (201 to 1,000), large (over 1,000), a size band or a number of employees. |
 | `country` | query | no | string, max 200 chars | ISO two-letter country; reported as a count, never a filter. |
 | `locale` | query | no | string, max 200 chars | en, fr, es, de or pt. |
 
@@ -265,17 +269,17 @@ curl -sS -G -A "$UA" 'https://www.usedby.ai/api/v1/shortlist' \
 
 `GET /api/v1/indices`
 
-Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120): figures with definitions, top tools by proof level, members with their tools and sources.
+Closed-panel AI indices (CAC 40, Global Law 100, Fortune 500, DAX 40, FTSE 100, SBF 120, French Tech Next40, EURO STOXX 50, Top 50 Global Banks): figures with definitions, top tools by proof level, members with their tools and sources.
 
 | Parameter | In | Required | Type and limits | Description |
 |---|---|---|---|---|
-| `panel` | query | no | string, max 200 chars | Panel slug: cac-40, law-100, fortune-500, dax-40, ftse-100, sbf-120. Omit to list the panels. |
+| `panel` | query | no | string, max 200 chars | Panel slug: cac-40, law-100, fortune-500, dax-40, ftse-100, sbf-120, french-tech-next-40, euro-stoxx-50, top-50-global-banks. Omit to list the panels. |
 | `company` | query | no | string, max 200 chars | One member, by name, domain or ticker: its lines with their sources. Needs panel: without it, 400 bad_request. |
 | `locale` | query | no | string, max 200 chars | Language of panel names and page links: en (default), fr, es, de or pt. |
 | `limit` | query | no | integer, 1..100, default 25 | Members per page (default 25, max 100). |
 | `offset` | query | no | integer, 0.., default 0 | Members to skip; follow pagination.next. |
 
-Answer: Figures are recomputed from the members. A DNS verification record is never a line, a count or a listed tool: it appears apart under domainVerified. Pilots and partnerships keep their scope and never count as deployed. CC BY 4.0. An audit of this edition found about one line in three to fix or remove; a corrected edition is being built. Treat each line as a lead and check its source before relying on it.
+Answer: Figures are recomputed from the members. A DNS verification record is never a line, a count or a listed tool: it appears apart under domainVerified. Pilots and partnerships keep their scope and never count as deployed. CC BY 4.0.
 
 Example:
 
